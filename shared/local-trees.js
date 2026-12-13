@@ -1073,6 +1073,130 @@ function genericTemplate(goal) {
   };
 }
 
+function gitGithubTemplate(goal) {
+  const stages = [
+    { id: 'git-local', name: '本地版本基石', goal: '掌握工作区、暂存区与提交历史' },
+    { id: 'git-remote', name: 'GitHub 远程与协作', goal: '打通同步、分支与 Pull Request 流程' },
+    { id: 'git-team', name: '冲突解决与大文件管理', goal: '应对多人协作冲突与二进制资源托管' },
+    { id: 'git-release', name: '项目协同与自动发布', goal: '用 Issues、Actions 与 Release 交付版本' },
+  ];
+
+  const nodes = [
+    skill(
+      'git-init-commit',
+      '工作区与提交历史',
+      'git-local',
+      'tool',
+      1,
+      4,
+      '理解工作区、暂存区与本地仓库流转，熟练使用 init、status、add、commit 与 log。',
+      ['独立完成一次规范提交', '能查看任意历史提交改动'],
+      ['Git 零基础 教程', 'Git 工作区 暂存区'],
+      [],
+      '新建本地文件夹执行 git init，修改文件并完成 3 次有意义的提交。',
+    ),
+    skill(
+      'git-ignore-undo',
+      '.gitignore 与版本回退',
+      'git-local',
+      'tool',
+      1,
+      5,
+      '学会配置 .gitignore 过滤缓存与临时文件，掌握 restore、reset 与 revert 安全撤回改动。',
+      ['为项目配好 .gitignore', '区分 reset 与 revert 的使用场景'],
+      ['gitignore 配置 教程', 'Git 版本回退 reset revert'],
+      ['git-init-commit'],
+      '把临时日志文件加入 .gitignore，并练习用 git revert 安全回退一次提交。',
+    ),
+    skill(
+      'github-ssh-sync',
+      'SSH 密钥与远程同步',
+      'git-remote',
+      'tool',
+      2,
+      4,
+      '配置 SSH Key 或凭证管理器，掌握 clone、remote、push、pull 与 fetch 双向同步。',
+      ['免密推送代码到 GitHub', '理解 fetch 与 pull 的区别'],
+      ['GitHub SSH 配置 教程', 'Git 远程仓库 push pull'],
+      ['git-init-commit'],
+      '在 GitHub 新建测试仓库，用 git remote 绑定并推送本地提交。',
+    ),
+    skill(
+      'branch-pr-flow',
+      '分支策略与 Pull Request',
+      'git-remote',
+      'code',
+      2,
+      8,
+      '用 feature 分支并行开发，发起 Pull Request 做代码评审，保持 main 分支始终可运行。',
+      ['规范创建并合并特性分支', '完成一次 PR 创建与 Code Review'],
+      ['Git 分支 管理 教程', 'GitHub Pull Request 协作'],
+      ['github-ssh-sync'],
+      '从 main 切出 feat/demo 分支改一行代码，推送后在 GitHub 发起并合并 PR。',
+    ),
+    skill(
+      'merge-conflict',
+      '合并冲突与变基整理',
+      'git-team',
+      'code',
+      3,
+      8,
+      '读懂冲突标记，借助编辑器三方合并工具快速解决代码冲突，理解 merge 与 rebase 差异。',
+      ['独立定位并解决合并冲突', '用 rebase 保持提交历史清晰'],
+      ['Git 合并冲突 解决 教程', 'Git rebase 变基 教程'],
+      ['branch-pr-flow'],
+      '在两个分支故意修改同一行，制造一次冲突并手动解决后成功合并。',
+    ),
+    skill(
+      'git-lfs-assets',
+      'Git LFS 大文件与资产托管',
+      'git-team',
+      'tool',
+      3,
+      6,
+      '用 Git LFS 管理贴图、音频、模型等大体积二进制资源，避免仓库膨胀卡顿。',
+      ['配置 Git LFS 追踪大文件后缀', '规范协作中的资产锁定与同步'],
+      ['Git LFS 教程', '游戏开发 Git 大文件 管理'],
+      ['git-ignore-undo', 'branch-pr-flow'],
+      '安装 git-lfs 并练习追踪 *.png 或 *.wav 文件后推送到测试仓库。',
+    ),
+    skill(
+      'issues-projects',
+      'Issues 与团队看板协同',
+      'git-release',
+      'business',
+      3,
+      5,
+      '用 Issues 拆分任务与 Bug，用 Labels、Milestones 和 GitHub Projects 追踪多人进度。',
+      ['用 PR 关联并自动关闭 Issue', '搭建一张团队迭代看板'],
+      ['GitHub Issues Projects 协作', 'GitHub 团队 协作 流程'],
+      ['branch-pr-flow'],
+      '新建 3 个带标签的 Issue，并在一次 PR 描述里写 Closes #1 体验自动联动。',
+    ),
+    skill(
+      'actions-release',
+      'Tag 发版与 Actions 自动化',
+      'git-release',
+      'code',
+      4,
+      8,
+      '使用语义化 Tag 发布 Release 版本，配置 GitHub Actions 自动跑测试或构建安装包。',
+      ['发布一个带说明的 GitHub Release', '写出一个最小 CI 自动检查流程'],
+      ['GitHub Actions 入门 教程', 'Git Tag Release 发布'],
+      ['merge-conflict'],
+      '给当前仓库打一个 v0.1.0 标签并创建一个正式 Release。',
+    ),
+  ];
+
+  return {
+    title: goal,
+    summary: `从本地提交、分支 PR 到大文件托管与发版，系统掌握「${goal}」团队协作全流程。`,
+    difficulty: 3,
+    stages,
+    nodes,
+  };
+}
+
 const LANGUAGE_NAMES = ['日语', '英语', '韩语', '法语', '德语', '西班牙语'];
 
 function detectLanguage(goal) {
@@ -1090,12 +1214,15 @@ export function createLocalTree(goal) {
   const text = String(goal || '').trim();
   const topic = shorten(text, 14);
 
+  if (/git\b|github|gitlab|版本控制|仓库操作/i.test(text)) {
+    return finalize(gitGithubTemplate(text), text);
+  }
   if (/游戏开发|独立游戏|unity|unreal|godot|游戏策划|做游戏|gamedev/i.test(text)) {
     const tree = JSON.parse(JSON.stringify(EXAMPLE_TREE));
     tree.summary = `从验证想法到发布第一款小游戏，把「${text}」拆成可以依次点亮的阶段。`;
     return finalize(tree, text);
   }
-  if (/插画|绘画|画画|板绘|原画|素描|水彩/i.test(text)) {
+  if (/插画|绘画|画画|油画|板绘|原画|素描|水彩|彩铅|国画|梵高/i.test(text)) {
     return finalize(illustrationTemplate(text), text);
   }
   if (/设计|ui|ux|交互|视觉|平面/i.test(text)) {
@@ -1113,7 +1240,7 @@ export function createLocalTree(goal) {
   if (/创业|副业|电商|运营|营销|商业|产品经理|接单|变现/i.test(text)) {
     return finalize(businessTemplate(text), text);
   }
-  if (/编程|前端|后端|开发|程序员|软件|代码|python|java|react|vue|ai\b|人工智能|机器学习/i.test(text)) {
+  if (/编程|前端|后端|开发|程序员|软件|代码|python|java|rust|golang|typescript|javascript|react|vue|ai\b|人工智能|机器学习/i.test(text)) {
     return finalize(programmingTemplate(detectProgrammingTopic(text), text), text);
   }
 

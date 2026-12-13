@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
 import {
   discoverSkillResources,
+  extractJson,
   generateInspirations,
   isSafePublicHttpsUrl,
   runSkillTreeAgent,
@@ -576,4 +577,18 @@ test('学习动机注入 Agent 分析与拆解，且 generateInspirations 推送
   assert.equal(inspPayload.ok, true);
   assert.ok(inspPayload.items.length >= 2);
   assert.ok(inspPayload.items.some((item) => item.title.includes('星月夜')));
+});
+
+test('extractJson 能容错清理尾逗号并自动修复轻微截断的 JSON', () => {
+  const withTrailingComma = '{"title":"GitHub 协作","nodes":[{"id":"a",},],}';
+  const parsed1 = extractJson(withTrailingComma);
+  assert.equal(parsed1.title, 'GitHub 协作');
+  assert.equal(parsed1.nodes.length, 1);
+
+  const truncated =
+    '{"title":"GitHub 协作","stages":[{"id":"s1","name":"本地基石"}],"nodes":[{"id":"n1","name":"提交历史"},{"id":"n2","name":"截断到一半';
+  const parsed2 = extractJson(truncated);
+  assert.equal(parsed2.title, 'GitHub 协作');
+  assert.equal(parsed2.nodes.length, 1);
+  assert.equal(parsed2.nodes[0].id, 'n1');
 });
