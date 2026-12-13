@@ -1,0 +1,11 @@
+node_modules
+dist
+.npm-cache
+npm-install.log
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+screenshots
+.chrome-profile*

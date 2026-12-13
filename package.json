@@ -1,0 +1,29 @@
+{
+  "name": "dreamtree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DreamTree — 把你的梦想拆成一块块可以点亮的技能",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs --production",
+    "test": "node --test tests/text.test.mjs tests/local-trees.test.mjs tests/personalize.test.mjs tests/resources.test.mjs tests/bilibili.test.mjs tests/agent.test.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.0.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
+  }
+}
