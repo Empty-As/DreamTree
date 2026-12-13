@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLearningResources } from '../shared/learning-resources.js';
+import {
+  buildLearningResources,
+  resolvePlatformSearch,
+} from '../shared/learning-resources.js';
 
 test('编程类资源包含官方文档与高校平台', () => {
   const resources = buildLearningResources('前端 入门', 'code');
@@ -33,4 +36,20 @@ test('游戏开发和设计类资源包含对应平台', () => {
 test('URL 中的搜索词会被正确编码', () => {
   const resources = buildLearningResources('Python 零基础', 'code');
   assert.ok(resources.every((item) => !item.url.includes(' ')));
+});
+
+test('resolvePlatformSearch 保证平台标签与真实跳转域名一致，不再把 Official Docs 错跳到 B站', () => {
+  const musicDoc = resolvePlatformSearch('Official Docs', '多利亚调式乐理基础', '官方文档');
+  assert.ok(musicDoc.url.startsWith('https://zh.wikipedia.org/'));
+  assert.equal(musicDoc.platform, '维基百科');
+  assert.equal(musicDoc.type, '概念百科');
+
+  const webDoc = resolvePlatformSearch('Official Docs', 'JavaScript Promise', '官方文档');
+  assert.ok(webDoc.url.startsWith('https://developer.mozilla.org/'));
+  assert.equal(webDoc.platform, 'MDN');
+
+  const unknownPlatform = resolvePlatformSearch('某未知视频站', '手冲咖啡', '视频教程');
+  assert.ok(unknownPlatform.url.startsWith('https://search.bilibili.com/'));
+  assert.equal(unknownPlatform.platform, '哔哩哔哩');
+  assert.equal(unknownPlatform.type, '视频教程');
 });

@@ -1,5 +1,8 @@
 import { cleanText } from './normalize.mjs';
-import { buildPlatformSearchUrl } from '../shared/learning-resources.js';
+import {
+  buildPlatformSearchUrl,
+  resolvePlatformSearch,
+} from '../shared/learning-resources.js';
 import { applyStyleSkill } from './agent-skills.mjs';
 
 export class AgentError extends Error {
@@ -497,16 +500,23 @@ function inferStageTier(index, totalStages, rawTier) {
 function sanitizeResourceItem(item, fallbackQuery, index) {
   if (!item || typeof item !== 'object') return null;
   const title = cleanText(item.title, 48);
-  const platform = cleanText(item.platform, 28) || '学习平台';
-  const type = cleanText(item.type, 16) || '学习资源';
+  const rawPlatform = cleanText(item.platform, 28) || '学习平台';
+  const rawType = cleanText(item.type, 16) || '学习资源';
   const reason = cleanText(item.reason, 70);
   const searchQuery = cleanText(item.searchQuery, 48) || fallbackQuery;
   const rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
 
   const hasDirectUrl = isSafePublicHttpsUrl(rawUrl);
-  const url = hasDirectUrl
-    ? rawUrl
-    : buildPlatformSearchUrl(platform, searchQuery);
+  let url = rawUrl;
+  let platform = rawPlatform;
+  let type = rawType;
+
+  if (!hasDirectUrl) {
+    const resolved = resolvePlatformSearch(rawPlatform, searchQuery, rawType);
+    url = resolved.url;
+    platform = resolved.platform;
+    type = resolved.type;
+  }
 
   if (!title && !platform) return null;
 
@@ -855,11 +865,11 @@ Given a specific skill block within a learner's broader skill roadmap, recommend
 Rules:
 1. Match the language of the skill block ("zh" -> Simplified Chinese; "en" -> English).
 2. Provide 4 to 6 diverse, high-value learning resources covering different angles:
-   - Official documentation / canonical reference hub (use exact canonical https:// URL ONLY if you are 100% certain it exists, e.g., https://react.dev/learn, https://doc.rust-lang.org/book/, https://developer.mozilla.org/zh-CN/docs/Web/JavaScript, https://pytorch.org/tutorials/)
-   - Structured video course search (Bilibili / YouTube)
-   - University / MOOC / interactive course (中国大学MOOC / Coursera / edX / Khan Academy / freeCodeCamp)
+   - Official documentation ONLY when the skill is a software/tool with a real official docs site AND you are 100% certain of the exact canonical https:// URL (e.g., https://react.dev/learn, https://doc.rust-lang.org/book/, https://developer.mozilla.org/zh-CN/docs/Web/JavaScript, https://pytorch.org/tutorials/). For non-software subjects (music theory, painting, cooking, fitness, etc.), NEVER use "Official Docs" — use real platforms like 维基百科, 中国大学MOOC, 网易公开课, Coursera, Khan Academy, 知乎, B站, YouTube.
+   - Structured video course search (B站 / YouTube)
+   - University / MOOC / encyclopedia / interactive course (中国大学MOOC / 维基百科 / Coursera / edX / Khan Academy / freeCodeCamp)
    - Hands-on practice / open-source examples (GitHub / LeetCode / Kaggle / Figma Learn / Unity Learn)
-3. NEVER invent deep article URLs with random IDs or guessed paths. When pointing to a platform search or when uncertain about an exact URL, set "url": "" and provide a sharp, specific "searchQuery" so the server constructs a verified search link.
+3. NEVER invent deep article URLs with random IDs or guessed paths. When pointing to a platform search or when uncertain about an exact URL, set "url": "" and provide a real platform name + sharp "searchQuery" so the server constructs a matching search link.
 4. Output ONLY valid JSON with no markdown fences or extra text.
 
 JSON schema:
@@ -969,9 +979,16 @@ export async function discoverSkillResources({
       if (reachable) {
         return { ...item, verified: true };
       }
+      const fallback = resolvePlatformSearch(
+        item.platform,
+        item.searchQuery || item.title,
+        item.type,
+      );
       return {
         ...item,
-        url: buildPlatformSearchUrl(item.platform, item.searchQuery || item.title),
+        url: fallback.url,
+        platform: fallback.platform,
+        type: fallback.type,
         linkKind: 'search',
         verified: false,
       };

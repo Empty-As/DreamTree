@@ -200,24 +200,63 @@ const PLATFORM_MATCHERS = [
 ];
 
 /**
- * 根据平台名和搜索词生成保证可访问的学习搜索链接。
+ * 根据平台名和搜索词解析最终跳转的真实平台与链接，保证显示标签与实际跳转目标 100% 一致。
  * @param {string} platformName
  * @param {string} query
+ * @param {string} [type]
  */
-export function buildPlatformSearchUrl(platformName, query) {
+export function resolvePlatformSearch(platformName, query, type = '学习资源') {
   const cleanQuery = String(query || '').trim() || '教程';
   const encoded = encodeURIComponent(cleanQuery);
   const source = String(platformName || '').trim();
 
   for (const [pattern, key] of PLATFORM_MATCHERS) {
     if (pattern.test(source)) {
-      return platforms[key](encoded).url;
+      const target = platforms[key](encoded);
+      const correctedType =
+        (key === 'bilibili' || key === 'youtube') && /官方文档/i.test(type)
+          ? '视频课程'
+          : type;
+      return {
+        url: target.url,
+        platform: target.name,
+        type: correctedType,
+      };
     }
   }
 
-  // 未识别的平台名默认回退到可信中文/综合课程搜索
-  if (/[\u4e00-\u9fff]/.test(cleanQuery)) {
-    return platforms.bilibili(encoded).url;
+  // 若原标注偏向文档/百科/理论概念，优先落到 Wikipedia 或 MDN，而非视频站
+  if (/official|docs|文档|手册|百科|wiki|manual/i.test(`${source} ${type}`)) {
+    if (/\b(html|css|js|javascript|typescript|dom|web|http|api|canvas|svg)\b/i.test(cleanQuery)) {
+      const target = platforms.mdn(encoded);
+      return { url: target.url, platform: target.name, type: '官方文档' };
+    }
+    const target = platforms.wikipedia(encoded);
+    return { url: target.url, platform: '维基百科', type: '概念百科' };
   }
-  return platforms.youtube(encoded).url;
+
+  // 其余未识别平台默认回退到可信课程搜索，并同步更新真实平台与类型标签
+  if (/[\u4e00-\u9fff]/.test(cleanQuery)) {
+    const target = platforms.bilibili(encoded);
+    return {
+      url: target.url,
+      platform: target.name,
+      type: /官方文档/i.test(type) ? '视频课程' : type,
+    };
+  }
+  const target = platforms.youtube(encoded);
+  return {
+    url: target.url,
+    platform: target.name,
+    type: /官方文档/i.test(type) ? '视频课程' : type,
+  };
+}
+
+/**
+ * 根据平台名和搜索词生成保证可访问的学习搜索链接。
+ * @param {string} platformName
+ * @param {string} query
+ */
+export function buildPlatformSearchUrl(platformName, query) {
+  return resolvePlatformSearch(platformName, query).url;
 }
