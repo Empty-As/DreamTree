@@ -160,7 +160,7 @@ a {
   justify-content: space-between;
   gap: 18px;
   height: 74px;
-  padding-inline: max(24px, calc((100vw - 1200px) / 2));
+  padding-inline: max(24px, calc((100vw - 1360px) / 2));
   background: rgba(245, 251, 255, 0.74);
   border-bottom: 1px solid rgba(51, 84, 128, 0.08);
   backdrop-filter: blur(18px) saturate(1.25);
@@ -4287,10 +4287,21 @@ a {
 
 .landing-split {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(450px, 560px) minmax(0, 1fr);
   min-height: calc(100dvh - 74px);
   overflow-x: clip;
+}
+
+.landing-split-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(460px, 560px) minmax(0, 1fr);
+  gap: 28px;
+  width: 100%;
+  max-width: 1360px;
+  min-height: calc(100dvh - 74px);
+  margin: 0 auto;
+  padding-inline: 28px;
 }
 
 .panorama-scene {
@@ -4314,10 +4325,11 @@ a {
 .landing-left {
   position: relative;
   z-index: 2;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: clamp(34px, 5.5vh, 62px) 26px 88px max(28px, calc((100vw - 1380px) / 2));
+  padding: clamp(34px, 5.5vh, 62px) 0 88px;
 }
 
 .left-sky-glow {
@@ -4589,9 +4601,10 @@ a {
 .forest-right-stage {
   position: relative;
   z-index: 2;
+  min-width: 0;
   min-height: calc(100dvh - 74px);
   margin-top: 0;
-  padding: 28px max(28px, calc((100vw - 1380px) / 2)) 44px 16px;
+  padding: 28px 0 44px;
   justify-content: space-between;
   background: transparent;
 }
@@ -4632,12 +4645,14 @@ a {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {
-  .landing-split {
+  .landing-split-inner {
     grid-template-columns: 1fr;
+    gap: 12px;
+    padding-inline: 20px;
   }
 
   .landing-left {
-    padding: 32px 20px 24px;
+    padding: 32px 0 24px;
     max-width: 620px;
     margin: 0 auto;
     width: 100%;
@@ -4645,7 +4660,7 @@ a {
 
   .forest-right-stage {
     min-height: 360px;
-    padding: 20px 18px 44px;
+    padding: 20px 0 44px;
   }
 
   .forest-right-stage .forest-open-meadow {

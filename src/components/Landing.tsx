@@ -209,6 +209,8 @@ export function Landing({
         </svg>
       </div>
 
+      {/* 左右居中内容容器（兼容 1280px 到 4K 超宽屏，绝不会被大屏边距挤扁） */}
+      <div className="landing-split-inner">
       {/* 左侧：标题与宽舒饱满的云朵输入框（底下连贯着空旷的草丘） */}
       <section className="landing-left">
         <div className="left-hero-copy">
@@ -503,6 +505,7 @@ export function Landing({
           </div>
         )}
       </section>
+      </div>
     </main>
   );
 }
