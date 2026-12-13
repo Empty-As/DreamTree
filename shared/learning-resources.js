@@ -225,9 +225,59 @@ export function resolvePlatformSearch(platformName, query, type = '学习资源'
     }
   }
 
-  // 若原标注偏向文档/百科/理论概念，优先落到 Wikipedia 或 MDN，而非视频站
+  // 若原标注偏向文档/百科/理论概念，优先匹配对应软件的真实官方文档站；否则落到维基百科
   if (/official|docs|文档|手册|百科|wiki|manual/i.test(`${source} ${type}`)) {
-    if (/\b(html|css|js|javascript|typescript|dom|web|http|api|canvas|svg)\b/i.test(cleanQuery)) {
+    const targetText = `${source} ${cleanQuery}`;
+    if (/unreal|\bue[45]?\b|虚幻引擎|虚幻[45]?/i.test(targetText)) {
+      return {
+        url: `https://dev.epicgames.com/community/search?query=${encoded}`,
+        platform: 'Epic 官方文档',
+        type: '官方文档',
+      };
+    }
+    if (/unity/i.test(targetText)) {
+      return {
+        url: `https://docs.unity3d.com/Manual/30_search.html?q=${encoded}`,
+        platform: 'Unity 官方文档',
+        type: '官方文档',
+      };
+    }
+    if (/godot/i.test(targetText)) {
+      return {
+        url: `https://docs.godotengine.org/en/stable/search.html?q=${encoded}`,
+        platform: 'Godot 官方文档',
+        type: '官方文档',
+      };
+    }
+    if (/blender/i.test(targetText)) {
+      return {
+        url: `https://docs.blender.org/manual/en/latest/search.html?q=${encoded}`,
+        platform: 'Blender 官方手册',
+        type: '官方文档',
+      };
+    }
+    if (/python/i.test(targetText)) {
+      return {
+        url: `https://docs.python.org/zh-cn/3/search.html?q=${encoded}`,
+        platform: 'Python 官方文档',
+        type: '官方文档',
+      };
+    }
+    if (/\brust\b/i.test(targetText)) {
+      return {
+        url: `https://doc.rust-lang.org/book/?search=${encoded}`,
+        platform: 'Rust 官方手册',
+        type: '官方文档',
+      };
+    }
+    if (/\bgit\b|github/i.test(targetText)) {
+      return {
+        url: `https://git-scm.com/search/results?search=${encoded}`,
+        platform: 'Git 官方文档',
+        type: '官方文档',
+      };
+    }
+    if (/\b(html|css|js|javascript|typescript|dom|web|http|api|canvas|svg)\b/i.test(targetText)) {
       const target = platforms.mdn(encoded);
       return { url: target.url, platform: target.name, type: '官方文档' };
     }

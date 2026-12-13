@@ -44,6 +44,10 @@ test('resolvePlatformSearch 保证平台标签与真实跳转域名一致，不�
   assert.equal(musicDoc.platform, '维基百科');
   assert.equal(musicDoc.type, '概念百科');
 
+  const ueDoc = resolvePlatformSearch('Official Docs', 'UE5 Level Editor', '官方文档');
+  assert.ok(ueDoc.url.startsWith('https://dev.epicgames.com/'));
+  assert.equal(ueDoc.platform, 'Epic 官方文档');
+
   const webDoc = resolvePlatformSearch('Official Docs', 'JavaScript Promise', '官方文档');
   assert.ok(webDoc.url.startsWith('https://developer.mozilla.org/'));
   assert.equal(webDoc.platform, 'MDN');
