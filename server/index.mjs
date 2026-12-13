@@ -23,6 +23,7 @@ if (config.isProd) {
       next();
       return;
     }
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(distDir, 'index.html'), (error) => {
       if (error) next(error);
     });
